@@ -1,0 +1,37 @@
+name: Test Enterprise Windows Runner
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-enterprise-runner:
+    runs-on:
+      # Debe coincidir exactamente con el valor configurado en Group name
+      group: Default Enterprise Runner Group
+      # Etiquetas (labels): Como ya vimos, no es obligatorio listar las cuatro (self-hosted, Windows, X64, enterprise); 
+      # podrías dejar solo labels: [windows, enterprise] o incluso omitir labels y dejar únicamente 
+      # "group: Default Enterprise Runner Group", ya que DMXAZR-BASDEV es el único runner en ese grupo y está en estado Idle
+      labels: [self-hosted, windows, x64, enterprise]
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar entorno del runner Enterprise
+        shell: powershell
+        run: |
+          Write-Host "=== Ejecutando en Enterprise Runner Group ==="
+          Write-Host "Runner Name: $env:RUNNER_NAME"
+          Write-Host "Hostname VM: $env:COMPUTERNAME"
+          Write-Host "Sistema: $env:RUNNER_OS ($env:RUNNER_ARCH)"
+          Write-Host "Repositorio: $env:GITHUB_REPOSITORY"
+
+          "### Ejecución exitosa en Enterprise Runner" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+          "- **Runner Group:** Default Enterprise Runner Group" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+          "- **Runner:** ``$env:RUNNER_NAME`` (``$env:COMPUTERNAME``)" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+          "- **Repositorio:** ``$env:GITHUB_REPOSITORY``" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
